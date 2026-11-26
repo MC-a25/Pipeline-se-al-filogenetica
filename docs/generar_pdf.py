@@ -533,7 +533,35 @@ story.append(PageBreak())
 # ════════════════════════════════════════════════════════════════════════════
 h1("6. Benchmark: rendimiento y gasto de recursos")
 
-h2("6.1 Qué es un benchmark y cómo se hace")
+h2("6.1 Sobre qué se hace el benchmark")
+p("Un benchmark no mide \"el proyecto\" en abstracto, sino <b>algo concreto "
+  "corriendo sobre algo concreto</b>. Antes de dar un número hay que decir qué "
+  "se mide, con qué datos, en qué máquina y bajo qué condiciones. En este "
+  "proyecto:")
+table([
+    ["Pregunta", "Respuesta en este proyecto"],
+    ["¿Qué se mide?", "El tiempo de ejecución y el consumo de memoria del "
+     "pipeline completo (las 9 etapas: carga, limpieza, PCA, LDA, métodos "
+     "filogenéticos, señal filogenética, Mantel y síntesis)."],
+    ["¿Sobre qué datos?", "Los 1.700 registros acústicos de Saccopteryx (base "
+     "de datos real, en la máquina de desarrollo)."],
+    ["¿En qué máquina?", "Portátil con Windows 11, CPU Intel de 4 núcleos "
+     "lógicos, Python 3.14."],
+    ["¿Qué métricas?", "Tiempo por etapa y total (segundos) y memoria RAM pico "
+     "(MB)."],
+    ["¿Cómo?", "Con calentamiento previo y 3 repeticiones, para que el número "
+     "sea estable y repetible."],
+], col_widths=[4 * cm, 12 * cm])
+p("<b>En una frase:</b> el benchmark mide el tiempo de ejecución y el consumo "
+  "de memoria del pipeline completo, corriendo sobre los 1.700 registros "
+  "acústicos reales, en una máquina Windows con CPU Intel de 4 núcleos y "
+  "Python 3.14.")
+p("El contexto es lo que da sentido al número: \"tarda 9 segundos\" no dice "
+  "nada por sí solo; \"tarda 9 segundos procesando 1.700 registros en un "
+  "portátil modesto\" sí se puede interpretar y comparar. Por eso el benchmark "
+  "siempre registra el objeto medido, los datos y el entorno.")
+
+h2("6.2 Qué es un benchmark y cómo se hace")
 p("Un <b>benchmark</b> es la medición del rendimiento de un programa de forma "
   "que el resultado sea <b>real y repetible</b>, no una impresión. Para que una "
   "medida sea válida se siguen estos principios:")
@@ -559,7 +587,7 @@ p("El script <font face='Courier'>docs/benchmark.py</font> implementa todo esto:
   "registra el entorno, calienta, repite las mediciones por etapa y guarda un "
   "JSON. El tiempo de pared y el RSS del proceso completo se miden por fuera.")
 
-h2("6.2 Resultados medidos")
+h2("6.3 Resultados medidos en Windows")
 if BENCH:
     env = BENCH["entorno"]
     p(f"Mediciones reales sobre <b>{BENCH['registros']} registros</b>, "
@@ -594,7 +622,43 @@ else:
     note("No se encontró docs/benchmark_resultado.json. Ejecuta "
          "'python docs/benchmark.py' para generar los números y regenera este PDF.")
 
-h2("6.3 Dónde se va el tiempo y la memoria")
+h2("6.4 Cómo se leen estos resultados y si el rendimiento fue bueno")
+p("Cada columna de la tabla significa algo concreto:")
+bullets([
+    "<b>t medio</b>: segundos que tarda la etapa en promedio. Cuanto más bajo, "
+    "mejor.",
+    "<b>± sd (desviación estándar)</b>: cuánto varía el tiempo entre "
+    "repeticiones, es decir, la estabilidad de la medida. Aquí las sd son de "
+    "0.13–0.26 s frente a tiempos de 1–2 s: muy pequeñas, lo que indica que la "
+    "medición es consistente y confiable. Si la sd fuera parecida a la media, "
+    "el número no serviría.",
+    "<b>Total vs proceso completo</b>: la suma de etapas (≈ 8.7 s) más el "
+    "arranque del intérprete e importación de librerías (≈ 0.7 s) da los ≈ 9.4 s "
+    "reales. Ese arranque se paga una sola vez.",
+    "<b>Memoria RSS (≈ 217 MB)</b>: la RAM real que el sistema entrega al "
+    "proceso. Casi toda es el peso fijo de NumPy, pandas, matplotlib y "
+    "scikit-learn; los datos ocupan menos de 2 MB.",
+])
+p("<b>¿Fue bueno? Sí, muy bueno para lo que hace:</b>")
+bullets([
+    "<b>≈ 9 segundos de punta a punta</b> es excelente para un análisis que "
+    "incluye PCA, LDA con validación cruzada, cuatro métodos de reconstrucción "
+    "filogenética, 7.000 permutaciones y el recorrido de 100 árboles. Que "
+    "tardara minutos también sería normal.",
+    "<b>217 MB de RAM</b> es muy ligero: cabe de sobra en cualquier portátil, "
+    "sin riesgo de quedarse sin memoria.",
+    "<b>Desviación baja</b> significa resultados reproducibles, que es justo lo "
+    "que busca un pipeline.",
+    "<b>Hardware modesto</b>: se midió en una CPU de 4 núcleos de gama "
+    "portátil. En una máquina más potente sería aún más rápido; que ya sea "
+    "rápido en hardware modesto es buena señal.",
+])
+p("El único coste algo notable es leer el Excel (≈ 2.4 s), típico de openpyxl. "
+  "Convertir el Excel a CSV o Parquet lo bajaría a milisegundos, pero a 9 s "
+  "totales no vale la pena optimizarlo. <b>Resumen:</b> rápido, estable y de "
+  "bajo consumo, sin cuellos de botella preocupantes a esta escala.")
+
+h2("6.5 Dónde se va el tiempo y la memoria")
 bullets([
     "<b>Tiempo</b>: lo más costoso es la etapa de señal (test de permutación de "
     "K: 1.000 barajados × 7 parámetros = 7.000 inversiones de matriz, más "
@@ -606,7 +670,7 @@ bullets([
     "constante y no crece con los datos a esta escala.",
 ])
 
-h2("6.4 Escalabilidad")
+h2("6.6 Escalabilidad")
 p("A este tamaño el pipeline es trivialmente rápido. Si creciera:")
 bullets([
     "<b>Más registros acústicos</b>: la carga, el PCA y el LDA escalan casi de "
@@ -617,7 +681,7 @@ bullets([
     "este estudio es irrelevante.",
 ])
 
-h2("6.5 Rendimiento en otros sistemas operativos")
+h2("6.7 Rendimiento en otros sistemas operativos")
 p("El pipeline es <b>portable</b>: Python puro con librerías multiplataforma, "
   "sin binarios externos ni rutas absolutas. Funciona igual en Windows, macOS y "
   "Linux. Sobre la <b>velocidad comparada</b> conviene ser preciso:")
@@ -641,6 +705,28 @@ bullets([
 note("Los números de este documento se midieron en una sola máquina (el equipo "
      "donde se desarrolló el pipeline). Para comparar sistemas operativos hay "
      "que repetir la medición en cada uno por separado.")
+
+h2("6.8 Automatización del benchmark multi-SO (GitHub Actions)")
+p("El repositorio incluye un flujo de integración continua que ejecuta el "
+  "benchmark en runners <b>nativos</b> de los tres sistemas, sobre hardware "
+  "real de GitHub. Como los datos acústicos están bajo contrato y no se "
+  "versionan, el flujo genera primero un <b>dataset sintético</b> (ficticio, "
+  "con el mismo esquema que el real) para que el pipeline corra sin exponer "
+  "datos reales.")
+bullets([
+    "<font face='Courier'>docs/generar_datos_sinteticos.py</font>: crea la base "
+    "de datos ficticia; no sobrescribe un archivo existente.",
+    "<font face='Courier'>docs/benchmark.py</font>: ejecuta la medición y "
+    "guarda el JSON con el entorno (SO, CPU, versión de Python).",
+    "<font face='Courier'>.github/workflows/benchmark.yml</font>: corre lo "
+    "anterior en Windows, Ubuntu y macOS y publica cada resultado como "
+    "artefacto descargable.",
+])
+p("Para lanzarlo: en el repositorio de GitHub, pestaña <b>Actions</b> → flujo "
+  "<b>\"Benchmark multi-SO\"</b> → botón <b>\"Run workflow\"</b>. Al terminar se "
+  "descargan tres artefactos (uno por sistema), cada uno con su "
+  "<font face='Courier'>benchmark_resultado.json</font>, que se comparan entre "
+  "sí y con la corrida local de Windows.")
 
 story.append(PageBreak())
 
