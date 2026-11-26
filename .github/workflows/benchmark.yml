@@ -1,0 +1,51 @@
+name: Benchmark multi-SO
+
+# Mide el rendimiento del pipeline en Windows, Ubuntu y macOS usando runners
+# NATIVOS de GitHub (hardware real, no emulado). Como los datos acusticos estan
+# bajo contrato y no se versionan, el workflow genera un dataset SINTETICO con
+# el mismo esquema para que el pipeline corra sin exponer datos reales.
+#
+# Se dispara manualmente desde la pestana Actions (workflow_dispatch).
+
+on:
+  workflow_dispatch:
+  # Descomenta para correrlo tambien en cada push a main:
+  # push:
+  #   branches: [main]
+
+jobs:
+  benchmark:
+    name: Benchmark (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install reportlab
+
+      - name: Generar datos sinteticos (no hay datos reales en CI)
+        run: python docs/generar_datos_sinteticos.py
+
+      - name: Ejecutar benchmark
+        run: python docs/benchmark.py 5
+
+      - name: Publicar resultado del benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ matrix.os }}
+          path: docs/benchmark_resultado.json
+          if-no-files-found: error

@@ -13,6 +13,11 @@ results/sintesis.txt
 !results/figures/.gitkeep
 !results/tables/.gitkeep
 
+# ── Documentacion y benchmark generados (personales, no versionar) ─────────
+# Los scripts que los generan si se versionan; sus salidas no.
+docs/documentacion_pipeline.pdf
+docs/benchmark_resultado.json
+
 # ── Entorno virtual de Python ──────────────────────────────────────────────
 .venv/
 venv/

@@ -116,16 +116,30 @@ El pipeline ya es reproducible en lo esencial:
 - Código **modular** y ejecutable de punta a punta con un solo comando.
 - Dependencias declaradas en `requirements.txt`.
 
+### Benchmark y datos sintéticos
+
+- `docs/benchmark.py` mide el rendimiento del pipeline (tiempo por etapa y
+  memoria) y guarda un reporte JSON con el entorno (SO, CPU, versión de Python).
+- `docs/generar_datos_sinteticos.py` crea una base de datos **ficticia** con el
+  mismo esquema que la real, para correr el pipeline y el benchmark sin exponer
+  los datos bajo contrato. No sobrescribe un archivo existente.
+- `.github/workflows/benchmark.yml` ejecuta el benchmark en runners nativos de
+  **Windows, Ubuntu y macOS** (GitHub Actions) usando los datos sintéticos, y
+  publica cada resultado como artefacto. Se dispara manualmente desde la
+  pestaña *Actions*.
+
 ### Plan para una reproducibilidad completa
 
 Mejoras previstas para endurecer la reproducibilidad:
 
 - [ ] **Fijar versiones exactas** de las dependencias (`pip freeze` →
   `requirements.lock`) y documentar la versión de Python.
-- [ ] **Pruebas automatizadas**: un dataset sintético pequeño en el repo y tests
-  (pytest) que validen cada etapa sin exponer los datos reales.
-- [ ] **Integración continua (CI)** en GitHub Actions que ejecute los tests en
-  cada push.
+- [x] **Dataset sintético** (`docs/generar_datos_sinteticos.py`) para ejecutar
+  el pipeline sin exponer los datos reales.
+- [ ] **Pruebas automatizadas** (pytest) que validen cada etapa sobre el dataset
+  sintético.
+- [x] **Integración continua (CI)** en GitHub Actions (benchmark multi-SO);
+  falta añadir los tests al workflow.
 - [ ] **Entorno declarativo** con `environment.yml` (conda) o un contenedor
   (Dockerfile) para aislar el sistema operativo y las librerías del sistema.
 - [ ] **Versionado de datos** mediante DVC o similar, con checksums, para los
