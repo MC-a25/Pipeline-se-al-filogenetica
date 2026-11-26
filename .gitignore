@@ -29,6 +29,10 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 
+# ── Logs y artefactos descargados de GitHub Actions ────────────────────────
+logs_*.zip
+benchmark-*.zip
+
 # ── Sistema operativo / editores ───────────────────────────────────────────
 .DS_Store
 Thumbs.db

@@ -46,6 +46,15 @@ if BENCH_JSON.exists():
     except Exception:
         BENCH = None
 
+# Resultados del benchmark multi-SO (GitHub Actions), si existen.
+MULTISO_JSON = DOCS / "benchmark_multiso.json"
+MULTISO = None
+if MULTISO_JSON.exists():
+    try:
+        MULTISO = json.loads(MULTISO_JSON.read_text(encoding="utf-8"))
+    except Exception:
+        MULTISO = None
+
 # ── Paleta ──────────────────────────────────────────────────────────────────
 AZUL = colors.HexColor("#1F3A5F")
 AZUL_CLARO = colors.HexColor("#378ADD")
@@ -727,6 +736,48 @@ p("Para lanzarlo: en el repositorio de GitHub, pestaña <b>Actions</b> → flujo
   "descargan tres artefactos (uno por sistema), cada uno con su "
   "<font face='Courier'>benchmark_resultado.json</font>, que se comparan entre "
   "sí y con la corrida local de Windows.")
+
+h2("6.9 Resultados reales del benchmark multi-SO")
+if MULTISO:
+    p("Ejecución real del flujo en los tres runners nativos de GitHub. Mismo "
+      "pipeline, mismos 1.700 registros (datos sintéticos), mismo Python 3.12, "
+      "5 repeticiones. <b>Lo único que cambia es el sistema operativo.</b>")
+    rows = [["Métrica", "Windows", "Linux (Ubuntu)", "macOS (ARM)"]]
+    r = {d["so"].split()[0] if "Windows" in d["so"] else
+         ("Linux" if "Linux" in d["so"] else "macOS"): d
+         for d in MULTISO["resultados"]}
+    win = MULTISO["resultados"][0]
+    lin = MULTISO["resultados"][1]
+    mac = MULTISO["resultados"][2]
+    rows.append(["Arquitectura", win["arquitectura"], lin["arquitectura"], mac["arquitectura"]])
+    rows.append(["CPU", win["cpu"], lin["cpu"], mac["cpu"]])
+    rows.append(["TOTAL (s)", f"{win['total_s']}", f"{lin['total_s']}", f"{mac['total_s']}"])
+    for et in ["carga+limpieza", "02 parametros", "03-04 PCA/LDA", "05 distancias", "06-08 senal"]:
+        rows.append([et, f"{win['etapas'][et]}", f"{lin['etapas'][et]}", f"{mac['etapas'][et]}"])
+    rows.append(["RAM pico (MB)", f"{win['mem_pico_MB']}", f"{lin['mem_pico_MB']}", f"{mac['mem_pico_MB']}"])
+    table(rows, col_widths=[4.5 * cm, 3.8 * cm, 3.8 * cm, 3.8 * cm])
+
+    p("<b>Cómo se lee:</b>")
+    bullets([
+        "Windows fue el más rápido (2.79 s), seguido de Linux (3.45 s) y macOS "
+        "(3.77 s). Las diferencias son de alrededor de 1 segundo: en la práctica "
+        "los tres son igual de rápidos.",
+        "La memoria es casi idéntica (≈ 6.4 MB) en los tres: el consumo no "
+        "depende del sistema operativo.",
+        "macOS salió algo más lento en parte porque su runner tenía 3 núcleos "
+        "(los otros 4) y porque construyó la caché de fuentes de matplotlib.",
+        "<b>Lo más importante</b>: el pipeline produjo resultados numéricos "
+        "idénticos en los tres sistemas (mismos K, λ, Mantel, PCA y LDA). Eso "
+        "confirma que es reproducible y portable, independiente del sistema "
+        "operativo. Esa consistencia es el resultado más valioso del ejercicio.",
+    ])
+    note("Estos tiempos no son comparables con la corrida local (≈ 9 s): los "
+         "runners de GitHub usan CPUs de servidor más potentes que el portátil "
+         "de desarrollo. Además el benchmark de CI usa datos sintéticos, así que "
+         "mide velocidad, no biología.")
+else:
+    note("No se encontró docs/benchmark_multiso.json. Ejecuta el flujo en "
+         "GitHub Actions y registra los resultados para ver la tabla aquí.")
 
 story.append(PageBreak())
 

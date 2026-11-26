@@ -4,6 +4,9 @@
 
 Este repositorio contiene un pipeline bioinformático que evalúa si los parámetros acústicos de las señales de ecolocalización correspondientes a la fase de búsqueda de murciélagos del género *Saccopteryx* conservan **señal filogenética**; es decir, si las especies más emparentadas presentan características acústicas más similares.
 
+> 📄 **Documentación técnica completa** (etapas, fundamentos y benchmark):
+> [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md).
+
 ## Qué hace el código
 
 El pipeline parte de una base de datos de parámetros acústicos, que incluye variables temporales, espectrales y de intensidad y de un conjunto

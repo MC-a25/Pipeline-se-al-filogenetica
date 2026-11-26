@@ -1,0 +1,50 @@
+{
+  "_nota": "Resultados del workflow benchmark multi-SO (GitHub Actions, runners nativos). Datos sinteticos, Python 3.12, 5 repeticiones, 1700 registros.",
+  "resultados": [
+    {
+      "so": "Windows Server 2025",
+      "arquitectura": "AMD64",
+      "cpu": "AMD (4 nucleos)",
+      "python": "3.12.10",
+      "total_s": 2.79,
+      "mem_pico_MB": 6.2,
+      "etapas": {
+        "carga+limpieza": 0.59,
+        "02 parametros": 0.62,
+        "03-04 PCA/LDA": 0.52,
+        "05 distancias": 0.44,
+        "06-08 senal": 0.63
+      }
+    },
+    {
+      "so": "Ubuntu (Linux)",
+      "arquitectura": "x86_64",
+      "cpu": "x86-64 (4 nucleos)",
+      "python": "3.12.16",
+      "total_s": 3.45,
+      "mem_pico_MB": 6.5,
+      "etapas": {
+        "carga+limpieza": 0.62,
+        "02 parametros": 0.80,
+        "03-04 PCA/LDA": 0.64,
+        "05 distancias": 0.57,
+        "06-08 senal": 0.84
+      }
+    },
+    {
+      "so": "macOS (ARM)",
+      "arquitectura": "arm64",
+      "cpu": "Apple ARM (3 nucleos)",
+      "python": "3.12.10",
+      "total_s": 3.77,
+      "mem_pico_MB": 6.4,
+      "etapas": {
+        "carga+limpieza": 0.80,
+        "02 parametros": 0.84,
+        "03-04 PCA/LDA": 0.78,
+        "05 distancias": 0.65,
+        "06-08 senal": 0.69
+      }
+    }
+  ]
+}
