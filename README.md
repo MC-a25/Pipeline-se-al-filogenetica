@@ -1,18 +1,15 @@
 # Pipeline de señal filogenética en llamados de ecolocalización de *Saccopteryx*
 
-Proyecto *La Ruta de las Alas* — Emballonuridae.
 
-Este repositorio contiene un pipeline bioinformático que evalúa si los
-parámetros acústicos de los llamados de ecolocalización de murciélagos del
-género *Saccopteryx* conservan **señal filogenética**: es decir, si especies
-más emparentadas tienen llamados más parecidos.
+
+Este repositorio contiene un pipeline bioinformático que evalúa si los parámetros acústicos de las señales de ecolocalización correspondientes a la fase de búsqueda de murciélagos del género *Saccopteryx* conservan **señal filogenética**; es decir, si las especies más emparentadas presentan características acústicas más similares.
 
 ## Qué hace el código
 
-El pipeline parte de una base de datos de parámetros acústicos y de un conjunto
+El pipeline parte de una base de datos de parámetros acústicos, que incluye variables temporales, espectrales y de intensidad y de un conjunto
 de árboles filogenéticos moleculares, y ejecuta en orden:
 
-1. **Carga y limpieza** de la base de datos acústica (normaliza nombres de
+1. **Carga y limpieza** de la base de datos  (normaliza nombres de
    especie y corrige inconsistencias conocidas).
 2. **Evaluación de la matriz de parámetros**: correlaciones, redundancia de
    `BW P2M`, tipo de pulso por especie y ANOVA.
