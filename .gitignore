@@ -1,0 +1,31 @@
+# ── Datos de entrada ───────────────────────────────────────────────────────
+# La base de datos acustica (.xlsx) esta bajo contrato: NO se versiona.
+# Los arboles .nex (Upham et al. 2019, VertLife) son publicos: SI se versionan.
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/arboles_upham2019.nex
+
+# ── Resultados generados por el pipeline ───────────────────────────────────
+# Son reproducibles ejecutando run_pipeline.py; no se versionan.
+results/figures/*
+results/tables/*
+results/sintesis.txt
+!results/figures/.gitkeep
+!results/tables/.gitkeep
+
+# ── Entorno virtual de Python ──────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Artefactos de Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# ── Sistema operativo / editores ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

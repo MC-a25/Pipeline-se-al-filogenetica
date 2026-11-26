@@ -1,0 +1,162 @@
+# Pipeline de señal filogenética en llamados de ecolocalización de *Saccopteryx*
+
+Proyecto *La Ruta de las Alas* — Emballonuridae.
+
+Este repositorio contiene un pipeline bioinformático que evalúa si los
+parámetros acústicos de los llamados de ecolocalización de murciélagos del
+género *Saccopteryx* conservan **señal filogenética**: es decir, si especies
+más emparentadas tienen llamados más parecidos.
+
+## Qué hace el código
+
+El pipeline parte de una base de datos de parámetros acústicos y de un conjunto
+de árboles filogenéticos moleculares, y ejecuta en orden:
+
+1. **Carga y limpieza** de la base de datos acústica (normaliza nombres de
+   especie y corrige inconsistencias conocidas).
+2. **Evaluación de la matriz de parámetros**: correlaciones, redundancia de
+   `BW P2M`, tipo de pulso por especie y ANOVA.
+3. **PCA** (reducción de dimensionalidad) + **KMeans/ARI** (concordancia de
+   agrupamiento con las especies).
+4. **Análisis Discriminante Lineal (LDA)** con validación cruzada 5-fold.
+5. **Comparación de métodos filogenéticos** sobre distancias acústicas:
+   UPGMA, Neighbor-Joining, Máxima Verosimilitud (BM sobre rasgos continuos) e
+   Inferencia Bayesiana analítica, con comparación frente al árbol molecular de
+   referencia (Upham et al. 2019).
+6. **Señal filogenética**: K de Blomberg (con prueba de permutación) y λ de
+   Pagel (con test de razón de verosimilitud).
+7. **Selección de modelo evolutivo** por AIC: Movimiento Browniano (BM),
+   Ornstein-Uhlenbeck (OU) y Early Burst (EB).
+8. **Prueba de Mantel**: coherencia entre distancias acústicas y filogenéticas,
+   promediada sobre los 100 árboles del set para incorporar incertidumbre.
+9. **Síntesis** de resultados.
+
+### Salidas
+
+Al ejecutar el pipeline se generan (todas reproducibles, no versionadas):
+
+- `results/figures/` — figuras PNG (heatmap de correlación, PCA, dendrogramas
+  UPGMA y NJ).
+- `results/tables/` — tablas CSV de cada análisis.
+- `results/sintesis.txt` — resumen de todos los resultados.
+
+> **Nota sobre los taxa.** Los análisis de señal filogenética usan solo 3
+> especies (las que tienen secuencia molecular). Con n = 3 la potencia
+> estadística es mínima: los resultados de K, λ y los AIC son orientativos y así
+> se reportan en la síntesis.
+
+## Estructura del repositorio
+
+```
+.
+├── run_pipeline.py          # Orquestador: ejecuta todas las etapas
+├── requirements.txt         # Dependencias de Python
+├── src/
+│   ├── config.py            # Rutas, parámetros y semilla (rutas relativas)
+│   ├── data_loading.py      # Carga y limpieza de datos
+│   ├── phylo_methods.py     # K, λ, VCV, modelos evolutivos (BM/OU/EB)
+│   └── steps/               # Una etapa del pipeline por módulo
+│       ├── step01_parametros.py
+│       ├── step02_pca_lda.py
+│       ├── step03_distancias.py
+│       └── step04_senal.py
+├── data/
+│   ├── README.md            # Esquema de datos y cómo colocarlos
+│   └── raw/                 # Datos de entrada (NO versionados)
+├── results/                 # Salidas generadas (NO versionadas)
+└── analisis_senal_filogenetica_v2.ipynb  # Notebook original (referencia)
+```
+
+## Requisitos
+
+- Python 3.11 o superior (verificado en 3.14).
+- Las dependencias de `requirements.txt`.
+
+## Instalación y uso
+
+```bash
+# 1. Clonar
+git clone git@github.com:MC-a25/Pipeline-se-al-filogenetica.git
+cd Pipeline-se-al-filogenetica
+
+# 2. Entorno virtual
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/Mac:
+source .venv/bin/activate
+
+# 3. Dependencias
+pip install -r requirements.txt
+
+# 4. Colocar los datos en data/raw/ (ver data/README.md)
+
+# 5. Ejecutar el pipeline
+python run_pipeline.py
+```
+
+Si los datos no están en `data/raw/`, el pipeline se detiene con un mensaje
+claro indicando qué archivo falta.
+
+## Datos
+
+Los **árboles filogenéticos** (`data/raw/arboles_upham2019.nex`) provienen de
+Upham et al. 2019 (VertLife), son **públicos** y **sí están incluidos** en el
+repositorio.
+
+Los **datos acústicos** (`.xlsx`) son **propios y están bajo contrato**, por lo
+que **no se incluyen** (están en `.gitignore`); hay que colocarlos manualmente.
+El esquema de columnas y las instrucciones están en
+[`data/README.md`](data/README.md).
+
+## Reproducibilidad
+
+El pipeline ya es reproducible en lo esencial:
+
+- Rutas **relativas** y configurables por variable de entorno
+  (`PIPELINE_DATA_RAW`, `PIPELINE_RESULTS`), sin rutas absolutas en el código.
+- **Semilla fija** (`RANDOM_SEED = 42`) para KMeans y las permutaciones.
+- Código **modular** y ejecutable de punta a punta con un solo comando.
+- Dependencias declaradas en `requirements.txt`.
+
+### Plan para una reproducibilidad completa
+
+Mejoras previstas para endurecer la reproducibilidad:
+
+- [ ] **Fijar versiones exactas** de las dependencias (`pip freeze` →
+  `requirements.lock`) y documentar la versión de Python.
+- [ ] **Pruebas automatizadas**: un dataset sintético pequeño en el repo y tests
+  (pytest) que validen cada etapa sin exponer los datos reales.
+- [ ] **Integración continua (CI)** en GitHub Actions que ejecute los tests en
+  cada push.
+- [ ] **Entorno declarativo** con `environment.yml` (conda) o un contenedor
+  (Dockerfile) para aislar el sistema operativo y las librerías del sistema.
+- [ ] **Versionado de datos** mediante DVC o similar, con checksums, para los
+  datos privados sin subir su contenido.
+- [ ] **Registro de parámetros y resultados** (log con hash de datos de entrada
+  y versiones) para trazar cada ejecución.
+- [ ] **ML/BI filogenético formal** con herramientas estándar (IQ-TREE/RAxML,
+  MrBayes/BEAST) cuando haya datos moleculares, reemplazando las aproximaciones
+  analíticas actuales sobre rasgos continuos.
+
+## Licencia
+
+Este proyecto se distribuye bajo la **licencia MIT** (ver [`LICENSE`](LICENSE)).
+Copyright (c) 2026 Camila Andrade U.
+
+La licencia MIT es permisiva: permite usar, copiar, modificar y distribuir el
+software, incluso con fines comerciales, siempre que se conserven el aviso de
+copyright y el de la licencia. El software se ofrece "tal cual", sin garantías.
+
+> La licencia MIT cubre el **código** de este repositorio. **No** cubre los
+> datos acústicos bajo contrato, que no forman parte del repositorio y se rigen
+> por su propio acuerdo.
+
+## Referencias
+
+- Blomberg, S. P., Garland, T., & Ives, A. R. (2003). Testing for phylogenetic
+  signal in comparative data. *Evolution*, 57(4), 717–745.
+- Pagel, M. (1999). Inferring the historical patterns of biological evolution.
+  *Nature*, 401, 877–884.
+- Upham, N. S., Esselstyn, J. A., & Jetz, W. (2019). Inferring the mammal tree.
+  *PLoS Biology*, 17(12), e3000494.

@@ -1,0 +1,10 @@
+# Dependencias del pipeline (versiones verificadas con Python 3.14).
+# Se fijan las versiones minimas probadas; actualizar con cuidado.
+biopython>=1.88
+matplotlib>=3.11
+numpy>=2.0
+openpyxl>=3.1
+pandas>=2.2
+scikit-learn>=1.5
+scipy>=1.13
+seaborn>=0.13
