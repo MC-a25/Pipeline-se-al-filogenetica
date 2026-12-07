@@ -22,7 +22,6 @@ Este repositorio contiene el código y los análisis desarrollados como parte de
 * **Modalidad:** Investigación – Creación, Innovación
 * **Institución:** Universidad Distrital Francisco José de Caldas – Bogotá, Colombia
 * **Año:** 2026
-* **Distinción:** Calificación 5,0/5,0; recomendado como Trabajo de Grado Laureado
 
 ### Cómo citar este repositorio
 
