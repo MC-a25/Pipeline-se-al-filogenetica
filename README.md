@@ -7,6 +7,30 @@ Este repositorio contiene un pipeline bioinformático que evalúa si los paráme
 > 📄 **Documentación técnica completa** (etapas, fundamentos y benchmark):
 > [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md).
 
+## 🎓 Información académica y filiación
+
+Este repositorio contiene el código y los análisis desarrollados como parte del trabajo de grado titulado:
+
+> **"Diseño de un pipeline para análisis de la señal filogenética a partir de datos acústicos en murciélagos del género *Saccopteryx*"**
+
+* **Autora:** María Camila Andrade Uriza (código 20201140038)
+* **Director:** Freddy Rodríguez Saza
+* **Evaluador:** Juan Camilo Dumar Rodríguez
+* **Programa:** Licenciatura en Biología
+* **Facultad:** Facultad de Ciencias y Educación
+* **Grupo de investigación:** MATTOPO (director: profesor Wilson Jairo Pinzón Casallas)
+* **Semillero:** PhyloGenomicsUD, adscrito al grupo MATTOPO (director: Freddy Rodríguez Saza)
+* **Modalidad:** Investigación – Creación, Innovación
+* **Institución:** Universidad Distrital Francisco José de Caldas – Bogotá, Colombia
+* **Año:** 2026
+* **Distinción:** Calificación 5,0/5,0; recomendado como Trabajo de Grado Laureado
+
+### Cómo citar este repositorio
+
+Si utilizas este código o los datos asociados en tu investigación, por favor cítalo de la siguiente manera:
+
+> Andrade Uriza, M. C. (2026). *Diseño de un pipeline para análisis de la señal filogenética a partir de datos acústicos en murciélagos del género Saccopteryx* [Trabajo de grado, Universidad Distrital Francisco José de Caldas]. GitHub: https://github.com/MC-a25/Pipeline-se-al-filogenetica
+
 ## Qué hace el código
 
 El pipeline parte de una base de datos de parámetros acústicos, que incluye variables temporales, espectrales y de intensidad y de un conjunto
