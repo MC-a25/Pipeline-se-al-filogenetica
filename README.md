@@ -15,7 +15,6 @@ Este repositorio contiene el código y los análisis desarrollados como parte de
 
 * **Autora:** María Camila Andrade Uriza (código 20201140038)
 * **Director:** Freddy Rodríguez Saza
-* **Evaluador:** Juan Camilo Dumar Rodríguez
 * **Programa:** Licenciatura en Biología
 * **Facultad:** Facultad de Ciencias y Educación
 * **Grupo de investigación:** MATTOPO (director: profesor Wilson Jairo Pinzón Casallas)
